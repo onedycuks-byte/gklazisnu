@@ -1,4 +1,5 @@
 name: Build Android APK
+# Rebuild after notification dependency updates.
 
 on:
   workflow_dispatch:
