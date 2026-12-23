@@ -7,6 +7,8 @@ on:
     paths:
       - "src/**"
       - "public/**"
+      - "assets/**"
+      - "scripts/**"
       - "index.html"
       - "package.json"
       - "capacitor.config.ts"
@@ -19,39 +21,26 @@ jobs:
   build-apk:
     runs-on: ubuntu-24.04
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
-
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
-
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Build web application
-        run: npm run build
-
-      - name: Create Android project
-        run: npx cap add android
-
-      - name: Sync web assets
-        run: npx cap sync android
-
-      - name: Build debug APK
-        working-directory: android
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npx cap add android
+      - name: Apply uploaded LAZISNU app logo
+        run: |
+          python -m pip install --quiet Pillow
+          python scripts/generate-android-icons.py
+      - run: npx cap sync android
+      - working-directory: android
         run: ./gradlew assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: gklazisnu-android-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
