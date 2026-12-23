@@ -24,6 +24,7 @@ export type Database = {
           id: string
           uploaded_by: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -54,6 +55,7 @@ export type Database = {
           message: string
           replied_at: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_reply?: string | null
           author_name: string
@@ -86,6 +88,7 @@ export type Database = {
           status: string
           submitted_by: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category?: string
@@ -128,6 +131,7 @@ export type Database = {
           id: string
           receipt_url: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category?: string
@@ -162,6 +166,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           admin_notes?: string | null
@@ -210,6 +215,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           bank_account_holder?: string | null
@@ -271,6 +277,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           content?: string | null
@@ -320,6 +327,7 @@ export type Database = {
           status: string
           unique_code: string
         }
+        ComputedFields: never
         Insert: {
           address: string
           admin_notes?: string | null
@@ -378,6 +386,7 @@ export type Database = {
           recipient_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -423,6 +432,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           collected_amount?: number
           created_at?: string
@@ -458,6 +468,7 @@ export type Database = {
           phone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           coordinator: string
           created_at?: string
@@ -487,6 +498,7 @@ export type Database = {
           recipient_name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           created_at?: string
@@ -517,6 +529,7 @@ export type Database = {
           image_url: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           caption?: string | null
           created_at?: string
@@ -542,6 +555,7 @@ export type Database = {
           session_id: string | null
           user_agent: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_type?: string
@@ -567,6 +581,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           key: string
@@ -587,6 +602,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -609,6 +625,7 @@ export type Database = {
           registration_id: string
           type: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string | null
           amount: number
@@ -643,7 +660,7 @@ export type Database = {
     }
     Functions: {
       get_content_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           page: string
           shares: number
