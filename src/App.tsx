@@ -4,6 +4,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { ThemeProvider } from "@/contexts/ThemeContext";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { useEffect } from "react";
 import { trackEvent } from "@/hooks/useAnalytics";
 import Index from "./pages/Index";
@@ -39,37 +41,40 @@ const AppInstallTracker = () => {
 };
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <AuthProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <AppInstallTracker />
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/auth" element={<Auth />} />
-            <Route path="/admin" element={<Admin />} />
-            <Route path="/laporan" element={<Laporan />} />
-            <Route path="/berita" element={<Berita />} />
-            <Route path="/kontak" element={<Kontak />} />
-            <Route path="/program" element={<Programs />} />
-            <Route path="/program/:id" element={<ProgramDetail />} />
-            <Route path="/ai-chat" element={<AiChat />} />
-            <Route path="/diskusi" element={<Diskusi />} />
-            <Route path="/santunan" element={<Santunan />} />
-            <Route path="/edukasi" element={<Edukasi />} />
-            <Route path="/maulid" element={<Maulid />} />
-            <Route path="/staff-login" element={<StaffLogin />} />
-            <Route path="/galang-dana" element={<GalangDana />} />
-            <Route path="/penggalangan" element={<Penggalangan />} />
-            <Route path="/penggalangan/:id" element={<PenggalanganDetail />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </BrowserRouter>
-      </TooltipProvider>
-    </AuthProvider>
-  </QueryClientProvider>
+  <ThemeProvider>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <ThemeToggle />
+          <AppInstallTracker />
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/admin" element={<Admin />} />
+              <Route path="/laporan" element={<Laporan />} />
+              <Route path="/berita" element={<Berita />} />
+              <Route path="/kontak" element={<Kontak />} />
+              <Route path="/program" element={<Programs />} />
+              <Route path="/program/:id" element={<ProgramDetail />} />
+              <Route path="/ai-chat" element={<AiChat />} />
+              <Route path="/diskusi" element={<Diskusi />} />
+              <Route path="/santunan" element={<Santunan />} />
+              <Route path="/edukasi" element={<Edukasi />} />
+              <Route path="/maulid" element={<Maulid />} />
+              <Route path="/staff-login" element={<StaffLogin />} />
+              <Route path="/galang-dana" element={<GalangDana />} />
+              <Route path="/penggalangan" element={<Penggalangan />} />
+              <Route path="/penggalangan/:id" element={<PenggalanganDetail />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </BrowserRouter>
+        </TooltipProvider>
+      </AuthProvider>
+    </QueryClientProvider>
+  </ThemeProvider>
 );
 
 export default App;
