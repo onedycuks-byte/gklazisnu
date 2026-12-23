@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { BottomNav } from "@/components/BottomNav";
 import { HeroSection } from "@/components/HeroSection";
+import { NotificationSetupCard } from "@/components/NotificationSetupCard";
 import { useRegions } from "@/hooks/useRegions";
 import { useSupabaseDonations } from "@/hooks/useSupabaseDonations";
 import { useExpenses } from "@/hooks/useExpenses";
@@ -125,6 +126,8 @@ const Index = () => {
         totalTransactions={totalTransactions}
         totalRegions={regions.length}
       />
+
+      <NotificationSetupCard />
 
       {/* Quick Menu */}
       <div className="mx-auto mt-7 w-full max-w-6xl px-4 sm:px-6 lg:px-8">
