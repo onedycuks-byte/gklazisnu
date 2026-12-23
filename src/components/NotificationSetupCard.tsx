@@ -1,0 +1,127 @@
+import { useEffect, useState } from "react";
+import { Capacitor } from "@capacitor/core";
+import { FirebaseMessaging } from "@capacitor-firebase/messaging";
+import { Bell, BellRing, BellOff, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import {
+  disablePushNotifications,
+  enablePushNotifications,
+} from "@/lib/pushNotifications";
+
+const PUSH_NOTIFICATIONS_CONFIGURED =
+  import.meta.env.VITE_FIREBASE_PUSH_ENABLED === "true";
+
+export function NotificationSetupCard() {
+  const [isEnabled, setIsEnabled] = useState(false);
+  const [isBusy, setIsBusy] = useState(false);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    setIsEnabled(localStorage.getItem("lazisnu-push-enabled") === "true");
+  }, []);
+
+  useEffect(() => {
+    if (!PUSH_NOTIFICATIONS_CONFIGURED || !Capacitor.isNativePlatform()) return;
+
+    let active = true;
+    let listener: { remove: () => Promise<void> } | undefined;
+
+    FirebaseMessaging.addListener("notificationActionPerformed", ({ notification }) => {
+      if (!active) return;
+      const data = notification.data;
+      const route =
+        data && typeof data === "object" && "route" in data
+          ? String((data as { route: unknown }).route)
+          : notification.link;
+
+      if (route && route.startsWith("/") && !route.startsWith("//")) {
+        window.location.assign(route);
+      }
+    })
+      .then((handle) => {
+        listener = handle;
+      })
+      .catch(() => {
+        // Firebase is optional until the project credentials are configured.
+      });
+
+    return () => {
+      active = false;
+      void listener?.remove();
+    };
+  }, []);
+
+  if (!Capacitor.isNativePlatform()) return null;
+
+  const handleEnable = async () => {
+    setIsBusy(true);
+    try {
+      const result = await enablePushNotifications();
+      if (result.status === "enabled") {
+        localStorage.setItem("lazisnu-push-enabled", "true");
+        setIsEnabled(true);
+        toast.success("Notifikasi LAZISNU berhasil diaktifkan.");
+      } else if (result.status === "denied") {
+        toast.error("Izin notifikasi belum diberikan. Aktifkan melalui pengaturan Android.");
+      } else if (result.status === "unavailable") {
+        toast.error("Layanan Google Play belum tersedia di perangkat ini.");
+      } else {
+        toast.error("Notifikasi hanya tersedia di aplikasi Android.");
+      }
+    } catch (error) {
+      console.error("Push notification setup failed:", error);
+      toast.error("Notifikasi belum dapat diaktifkan. Konfigurasi Firebase belum lengkap.");
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const handleDisable = async () => {
+    setIsBusy(true);
+    try {
+      await disablePushNotifications();
+      localStorage.removeItem("lazisnu-push-enabled");
+      setIsEnabled(false);
+      toast.success("Notifikasi berhasil dinonaktifkan.");
+    } catch (error) {
+      console.error("Push notification opt-out failed:", error);
+      toast.error("Belum berhasil menonaktifkan notifikasi. Coba lagi.");
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  return (
+    <section className="mx-auto mt-5 w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="flex flex-col gap-3 rounded-2xl border border-primary/15 bg-card p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            {isEnabled ? <BellRing className="h-5 w-5" /> : <Bell className="h-5 w-5" />}
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-sm font-bold text-foreground">Notifikasi LAZISNU</h2>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              {isEnabled
+                ? "Perangkat ini berlangganan semua informasi dan pengumuman LAZISNU."
+                : PUSH_NOTIFICATIONS_CONFIGURED
+                  ? "Aktifkan agar mendapat berita, perubahan saldo, laporan, diskusi, dan pengingat pengambilan koin."
+                  : "Fitur sedang disiapkan. Notifikasi akan tersedia setelah Firebase dikonfigurasi."}
+            </p>
+          </div>
+        </div>
+        {isEnabled ? (
+          <Button variant="outline" size="sm" className="shrink-0 gap-2" onClick={handleDisable} disabled={isBusy}>
+            {isBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <BellOff className="h-4 w-4" />}
+            Matikan
+          </Button>
+        ) : (
+          <Button size="sm" className="shrink-0 gap-2" onClick={handleEnable} disabled={isBusy || !PUSH_NOTIFICATIONS_CONFIGURED}>
+            {isBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />}
+            {PUSH_NOTIFICATIONS_CONFIGURED ? "Aktifkan" : "Menunggu Firebase"}
+          </Button>
+        )}
+      </div>
+    </section>
+  );
+}
