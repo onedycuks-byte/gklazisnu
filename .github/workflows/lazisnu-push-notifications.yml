@@ -1,0 +1,65 @@
+name: LAZISNU Push Notifications
+
+on:
+  schedule:
+    # 08.00 WIB (01.00 UTC), every day from the 25th through the 30th.
+    - cron: "0 1 25-30 * *"
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "Judul notifikasi"
+        required: false
+        default: "Informasi LAZISNU"
+        type: string
+      body:
+        description: "Isi notifikasi (kosong = pengingat koin bulanan)"
+        required: false
+        default: ""
+        type: string
+      route:
+        description: "Rute aplikasi saat notifikasi dibuka"
+        required: false
+        default: "/"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lazisnu-fcm-broadcast
+  cancel-in-progress: false
+
+jobs:
+  send-notification:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Firebase Admin SDK
+        run: npm install --no-save --package-lock=false firebase-admin
+      - name: Send topic notification
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          FCM_TOPIC: lazisnu-all
+          INPUT_TITLE: ${{ inputs.title }}
+          INPUT_BODY: ${{ inputs.body }}
+          INPUT_ROUTE: ${{ inputs.route }}
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::error::Tambahkan GitHub Actions secret FIREBASE_SERVICE_ACCOUNT_JSON."
+            exit 1
+          fi
+
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            export FCM_TITLE="Pengingat Pengambilan Koin"
+            export FCM_BODY="Pengingat untuk pengambilan dan pencatatan koin LAZISNU bulan ini. Silakan koordinasikan dengan pengurus wilayah."
+            export FCM_ROUTE="/"
+          else
+            export FCM_TITLE="${INPUT_TITLE:-Informasi LAZISNU}"
+            export FCM_BODY="${INPUT_BODY:-Pengingat pengambilan dan pencatatan koin LAZISNU bulan ini.}"
+            export FCM_ROUTE="${INPUT_ROUTE:-/}"
+          fi
+
+          node scripts/send-fcm-topic.mjs
