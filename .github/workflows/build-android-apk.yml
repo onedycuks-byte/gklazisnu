@@ -1,5 +1,4 @@
 name: Build Android APK
-# Rebuild after notification dependency updates.
 
 on:
   workflow_dispatch:
@@ -32,8 +31,21 @@ jobs:
           distribution: temurin
           java-version: "21"
       - run: npm install --no-audit --no-fund
-      - run: npm run build
+      - name: Build web app
+        run: npm run build
+        env:
+          VITE_FIREBASE_PUSH_ENABLED: "true"
       - run: npx cap add android
+      - name: Add Firebase Android configuration
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICES_JSON" ]; then
+            echo "::error::GitHub Actions secret GOOGLE_SERVICES_JSON is missing."
+            exit 1
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" > android/app/google-services.json
+          python -c "import json; d=json.load(open('android/app/google-services.json')); assert d['client'][0]['client_info']['android_client_info']['package_name'] == 'id.lazisnu.gendongkulon'"
       - name: Prepare Android push notification settings
         run: python scripts/configure-android-push.py
       - name: Apply uploaded LAZISNU app logo
