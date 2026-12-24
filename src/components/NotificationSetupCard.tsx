@@ -11,6 +11,8 @@ import {
 
 const PUSH_NOTIFICATIONS_CONFIGURED =
   import.meta.env.VITE_FIREBASE_PUSH_ENABLED === "true";
+const PUSH_ENABLED_KEY = "lazisnu-push-enabled";
+const PUSH_PROMPTED_KEY = "lazisnu-push-permission-prompted";
 
 export function NotificationSetupCard() {
   const [isEnabled, setIsEnabled] = useState(false);
@@ -18,7 +20,46 @@ export function NotificationSetupCard() {
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
-    setIsEnabled(localStorage.getItem("lazisnu-push-enabled") === "true");
+    setIsEnabled(localStorage.getItem(PUSH_ENABLED_KEY) === "true");
+  }, []);
+
+  // On the first app launch, request Android notification permission automatically.
+  // Android still requires the user to approve the system permission dialog.
+  useEffect(() => {
+    if (!PUSH_NOTIFICATIONS_CONFIGURED || !Capacitor.isNativePlatform()) return;
+    if (
+      localStorage.getItem(PUSH_ENABLED_KEY) === "true" ||
+      localStorage.getItem(PUSH_PROMPTED_KEY) === "true"
+    ) return;
+
+    localStorage.setItem(PUSH_PROMPTED_KEY, "true");
+    let active = true;
+    setIsBusy(true);
+
+    enablePushNotifications()
+      .then((result) => {
+        if (!active) return;
+        if (result.status === "enabled") {
+          localStorage.setItem(PUSH_ENABLED_KEY, "true");
+          setIsEnabled(true);
+          toast.success("Notifikasi LAZISNU aktif. Anda akan menerima pemberitahuan meski aplikasi ditutup.");
+        } else if (result.status === "denied") {
+          toast.error("Izin notifikasi belum disetujui. Anda dapat mengaktifkannya melalui pengaturan Android.");
+        } else if (result.status === "unavailable") {
+          toast.error("Layanan Google Play belum tersedia di perangkat ini.");
+        }
+      })
+      .catch((error) => {
+        console.error("Automatic push notification setup failed:", error);
+        if (active) toast.error("Notifikasi belum berhasil disiapkan. Silakan coba tombol Aktifkan.");
+      })
+      .finally(() => {
+        if (active) setIsBusy(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -59,11 +100,12 @@ export function NotificationSetupCard() {
     try {
       const result = await enablePushNotifications();
       if (result.status === "enabled") {
-        localStorage.setItem("lazisnu-push-enabled", "true");
+        localStorage.setItem(PUSH_ENABLED_KEY, "true");
+        localStorage.setItem(PUSH_PROMPTED_KEY, "true");
         setIsEnabled(true);
         toast.success("Notifikasi LAZISNU berhasil diaktifkan.");
       } else if (result.status === "denied") {
-        toast.error("Izin notifikasi belum diberikan. Aktifkan melalui pengaturan Android.");
+        toast.error("Izin notifikasi belum diberikan. Aktifkan melalui pengaturan aplikasi Android.");
       } else if (result.status === "unavailable") {
         toast.error("Layanan Google Play belum tersedia di perangkat ini.");
       } else {
@@ -81,7 +123,7 @@ export function NotificationSetupCard() {
     setIsBusy(true);
     try {
       await disablePushNotifications();
-      localStorage.removeItem("lazisnu-push-enabled");
+      localStorage.removeItem(PUSH_ENABLED_KEY);
       setIsEnabled(false);
       toast.success("Notifikasi berhasil dinonaktifkan.");
     } catch (error) {
@@ -103,9 +145,9 @@ export function NotificationSetupCard() {
             <h2 className="text-sm font-bold text-foreground">Notifikasi LAZISNU</h2>
             <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
               {isEnabled
-                ? "Perangkat ini berlangganan semua informasi dan pengumuman LAZISNU."
+                ? "Notifikasi aktif di perangkat ini, termasuk saat aplikasi tidak sedang dibuka."
                 : PUSH_NOTIFICATIONS_CONFIGURED
-                  ? "Aktifkan agar mendapat berita, perubahan saldo, laporan, diskusi, dan pengingat pengambilan koin."
+                  ? "Izin notifikasi diminta otomatis saat pertama kali aplikasi dibuka. Anda juga dapat mengaktifkannya di sini."
                   : "Fitur sedang disiapkan. Notifikasi akan tersedia setelah Firebase dikonfigurasi."}
             </p>
           </div>
