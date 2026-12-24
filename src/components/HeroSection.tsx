@@ -20,7 +20,7 @@ export function HeroSection({ totalPemasukan, totalPengeluaran, totalTransaction
 
   return (
     <section className="mx-auto mt-2 w-full max-w-6xl px-4 sm:mt-3 sm:px-6 lg:px-8">
-      <div className="overflow-hidden rounded-2xl bg-emerald-950 text-white shadow-sm">
+      <div className="overflow-hidden rounded-2xl bg-emerald-900 text-white shadow-sm">
         <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3 sm:px-5">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white p-1.5">
             <img src={logo} alt="Logo LAZISNU" className="h-full w-full object-contain" />
