@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, Coins, MapPin, TrendingUp } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Coins, MapPin, TrendingUp, Heart, ShieldCheck } from "lucide-react";
 import logo from "@/assets/logo.png";
 
 interface HeroSectionProps {
@@ -10,79 +10,58 @@ interface HeroSectionProps {
 
 export function HeroSection({ totalPemasukan, totalPengeluaran, totalTransactions, totalRegions }: HeroSectionProps) {
   const saldo = totalPemasukan - totalPengeluaran;
-
   const formatCurrency = (amount: number) =>
-    new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      minimumFractionDigits: 0,
-    }).format(amount);
+    new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(amount);
 
   return (
-    <section className="mx-auto mt-2 w-full max-w-6xl px-4 sm:mt-3 sm:px-6 lg:px-8">
-      <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 text-white shadow-lg shadow-emerald-950/10">
-        <div className="flex items-center gap-3 border-b border-white/10 px-4 py-3.5 sm:px-6">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm">
+    <section className="mx-auto mt-1 w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="relative overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-700 px-5 pb-5 pt-5 text-white shadow-lg shadow-emerald-900/10 sm:px-7 sm:pt-6">
+        <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full border-[24px] border-white/[0.06]" />
+        <div className="pointer-events-none absolute -bottom-20 right-24 h-40 w-40 rounded-full bg-emerald-300/10 blur-2xl" />
+        <div className="relative flex items-center gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white p-1.5 shadow-sm">
             <img src={logo} alt="Logo LAZISNU" className="h-full w-full object-contain" />
           </div>
           <div className="min-w-0">
-            <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-emerald-100/65 sm:text-[10px]">
-              Lembaga Amil Zakat, Infak dan Sedekah
-            </p>
-            <h1 className="mt-0.5 text-sm font-bold tracking-tight sm:text-base">LAZISNU Gendongkulon</h1>
-            <p className="mt-0.5 flex items-center gap-1 text-[10px] text-emerald-100/65">
-              <MapPin className="h-3 w-3" /> Gendongkulon
-            </p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-100/75">Lembaga Amil Zakat, Infak dan Sedekah</p>
+            <h1 className="mt-0.5 text-base font-extrabold tracking-tight sm:text-lg">LAZISNU Gendongkulon</h1>
+            <p className="mt-0.5 flex items-center gap-1 text-[10px] text-emerald-100/70"><MapPin className="h-3 w-3" /> Gendongkulon</p>
           </div>
-          <span className="ml-auto hidden rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-[9px] font-semibold tracking-wide text-emerald-100/75 sm:block">
-            AMANAH • TRANSPARAN • PEDULI
+          <span className="ml-auto hidden items-center gap-1 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] font-semibold text-emerald-50 sm:flex">
+            <ShieldCheck className="h-3.5 w-3.5" /> Amanah & transparan
           </span>
         </div>
 
-        <div className="grid gap-4 px-4 py-4 sm:px-6 sm:py-5 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-6">
-          <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-emerald-100/65">
-              Ringkasan keuangan · Saldo tercatat
-            </p>
-            <p className="mt-1.5 break-words text-2xl font-extrabold leading-tight tracking-tight sm:text-3xl lg:text-[2.1rem]">
-              {formatCurrency(saldo)}
-            </p>
-            <p className="mt-1.5 max-w-md text-[11px] leading-relaxed text-emerald-50/65 sm:text-xs">
-              Total saldo dari pencatatan pemasukan dan pengeluaran.
-            </p>
+        <div className="relative mt-6 max-w-lg">
+          <div className="flex items-center gap-2 text-emerald-100">
+            <Heart className="h-4 w-4 fill-current" />
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em]">Bersama tebarkan kebaikan</p>
           </div>
-
-          <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-xl border border-white/10 bg-white/[0.08] p-3 sm:p-3.5">
-              <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-300/15 text-emerald-200">
-                <ArrowUpRight className="h-4 w-4" />
-              </div>
-              <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-white/55">Pemasukan</p>
-              <p className="mt-1 break-words text-xs font-bold sm:text-sm">{formatCurrency(totalPemasukan)}</p>
-            </div>
-            <div className="rounded-xl border border-white/10 bg-white/[0.08] p-3 sm:p-3.5">
-              <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-rose-300/15 text-rose-200">
-                <ArrowDownRight className="h-4 w-4" />
-              </div>
-              <p className="text-[9px] font-semibold uppercase tracking-[0.12em] text-white/55">Pengeluaran</p>
-              <p className="mt-1 break-words text-xs font-bold sm:text-sm">{formatCurrency(totalPengeluaran)}</p>
-            </div>
-          </div>
+          <h2 className="mt-2 text-[1.65rem] font-extrabold leading-[1.18] tracking-tight sm:text-3xl">
+            Satu kebaikan,<br />sejuta harapan.
+          </h2>
+          <p className="mt-2 max-w-sm text-xs leading-relaxed text-emerald-50/80">
+            Salurkan zakat, infak, dan sedekah untuk membantu sesama melalui program-program terpercaya.
+          </p>
         </div>
 
-        <div className="flex items-center justify-between gap-4 border-t border-white/10 bg-emerald-950/20 px-4 py-2.5 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2">
-            <Coins className="h-4 w-4 shrink-0 text-amber-200/90" />
-            <p className="text-[10px] text-emerald-100/65 sm:text-[11px]">
-              <strong className="font-bold text-white">{totalTransactions}</strong> transaksi tercatat
-            </p>
+        <div className="relative mt-5 grid grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-white/[0.10] p-3 backdrop-blur-sm">
+          <div className="min-w-0">
+            <p className="text-[9px] font-medium text-emerald-100/75">Saldo tercatat</p>
+            <p className="mt-1 break-words text-xs font-extrabold sm:text-sm">{formatCurrency(saldo)}</p>
           </div>
-          <div className="flex min-w-0 items-center gap-2">
-            <TrendingUp className="h-4 w-4 shrink-0 text-emerald-200/90" />
-            <p className="text-[10px] text-emerald-100/65 sm:text-[11px]">
-              <strong className="font-bold text-white">{totalRegions}</strong> wilayah terjangkau
-            </p>
+          <div className="min-w-0 border-x border-white/15 px-3">
+            <p className="text-[9px] font-medium text-emerald-100/75">Pemasukan</p>
+            <p className="mt-1 break-words text-xs font-bold sm:text-sm">{formatCurrency(totalPemasukan)}</p>
           </div>
+          <div className="min-w-0">
+            <p className="text-[9px] font-medium text-emerald-100/75">Pengeluaran</p>
+            <p className="mt-1 break-words text-xs font-bold sm:text-sm">{formatCurrency(totalPengeluaran)}</p>
+          </div>
+        </div>
+        <div className="relative mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] text-emerald-50/75">
+          <span className="flex items-center gap-1"><Coins className="h-3.5 w-3.5" /> {totalTransactions} transaksi tercatat</span>
+          <span className="flex items-center gap-1"><TrendingUp className="h-3.5 w-3.5" /> {totalRegions} wilayah terjangkau</span>
         </div>
       </div>
     </section>
