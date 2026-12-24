@@ -136,11 +136,11 @@ const Index = () => {
             <button
               key={item.label}
               onClick={() => (item.path === "__install__" ? handleInstallClick() : navigate(item.path))}
-              className="group flex flex-col items-center gap-2.5 p-3.5 bg-card rounded-2xl shadow-card hover:shadow-elevated transition-all duration-300 hover:-translate-y-0.5 animate-scale-in"
+              className="group flex flex-col items-center gap-2 p-3 bg-card rounded-xl border border-border/60 hover:border-primary/30 transition-colors animate-scale-in"
               style={{ animationDelay: `${i * 80}ms` }}
             >
-              <div className={`flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br ${item.gradient} text-white shadow-sm group-hover:scale-110 transition-transform duration-300`}>
-                <item.icon className="h-5 w-5" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/8 text-primary transition-colors group-hover:bg-primary/12">
+                <item.icon className="h-[18px] w-[18px]" />
               </div>
               <span className="text-[11px] font-semibold text-foreground">{item.label}</span>
             </button>
@@ -150,7 +150,7 @@ const Index = () => {
 
       {/* Berita Terbaru - Slideshow */}
       {!newsLoading && publishedNews.length > 0 && (
-        <div className="mx-auto mt-9 w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto mt-7 w-full max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between mb-3">
             <div>
               <h2 className="text-base font-bold text-foreground">Berita Terbaru</h2>
@@ -233,7 +233,7 @@ const Index = () => {
       )}
 
       {/* Program Donasi — gaya marketplace */}
-      <div className="px-4 mt-7">
+      <div className="mx-auto mt-7 w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-base font-bold text-foreground">Program Donasi</h2>
@@ -348,7 +348,7 @@ const Index = () => {
       </div>
 
       {/* Contact Quick Access */}
-      <div className="px-4 mt-7">
+      <div className="mx-auto mt-7 w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         <h2 className="text-base font-bold text-foreground mb-1">Hubungi Kami</h2>
         <p className="text-[11px] text-muted-foreground mb-3">Silakan hubungi kami kapan saja</p>
         <div className="grid grid-cols-2 gap-2.5">
