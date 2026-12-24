@@ -23,7 +23,7 @@ export function BottomNav() {
       }}
     >
       <div
-        className="mx-auto flex h-[68px] w-full max-w-md items-center justify-around rounded-[1.6rem] border border-border/70 bg-card/90 px-2 shadow-[0_8px_32px_-8px_hsl(var(--foreground)/0.20)] backdrop-blur-2xl"
+        className="mx-auto flex h-[60px] w-full max-w-md items-center justify-around rounded-2xl border border-border/70 bg-card/95 px-2 shadow-[0_4px_18px_-8px_hsl(var(--foreground)/0.16)] backdrop-blur-xl"
         style={{ pointerEvents: "auto" }}
       >
         {navItems.map((item) => {
@@ -47,15 +47,15 @@ export function BottomNav() {
             >
               <span
                 className={cn(
-                  "relative flex h-9 w-12 items-center justify-center rounded-2xl transition-all duration-200",
+                  "relative flex h-8 w-10 items-center justify-center rounded-xl transition-all duration-200",
                   isActive
-                    ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
+                    ? "bg-primary/10 text-primary"
                     : "group-hover:bg-muted"
                 )}
               >
                 <item.icon
                   className={cn(
-                    "h-[19px] w-[19px] transition-transform duration-200",
+                    "h-[18px] w-[18px] transition-transform duration-200",
                     isActive ? "stroke-[2.5]" : "group-hover:-translate-y-0.5"
                   )}
                 />
