@@ -105,7 +105,7 @@ const Index = () => {
       )}
 
       {/* Admin Button */}
-      <div className="flex items-center justify-end px-4 pt-3">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 pt-4 sm:px-6 lg:px-8"><p className="text-xs font-semibold text-muted-foreground">Assalamu’alaikum, Sahabat Kebaikan</p>
         {user && isAdmin ? (
           <Button size="sm" onClick={() => navigate("/admin")} className="gap-1.5 text-xs bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 shadow-md border-0">
             <Shield className="h-3.5 w-3.5" />
@@ -136,13 +136,13 @@ const Index = () => {
             <button
               key={item.label}
               onClick={() => (item.path === "__install__" ? handleInstallClick() : navigate(item.path))}
-              className="group flex flex-col items-center gap-2 p-3 bg-card rounded-xl border border-border/60 hover:border-primary/30 transition-colors animate-scale-in"
+              className="group flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-2xl border border-border/50 bg-card px-1.5 py-3 shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-card animate-scale-in"
               style={{ animationDelay: `${i * 80}ms` }}
             >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/8 text-primary transition-colors group-hover:bg-primary/12">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary transition-colors group-hover:bg-primary/15">
                 <item.icon className="h-[18px] w-[18px]" />
               </div>
-              <span className="text-[11px] font-semibold text-foreground">{item.label}</span>
+              <span className="text-center text-[10px] font-semibold leading-tight text-foreground">{item.label}</span>
             </button>
           ))}
         </div>
@@ -236,8 +236,8 @@ const Index = () => {
       <div className="mx-auto mt-7 w-full max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h2 className="text-base font-bold text-foreground">Program Donasi</h2>
-            <p className="text-[11px] text-muted-foreground mt-0.5">Salurkan infaq terbaik Anda</p>
+            <h2 className="text-lg font-extrabold tracking-tight text-foreground">Program Kebaikan</h2>
+            <p className="text-xs text-muted-foreground mt-0.5">Pilih program dan hadirkan harapan baru</p>
           </div>
           <button
             onClick={() => navigate("/program")}
@@ -266,11 +266,11 @@ const Index = () => {
                 <div
                   key={program.id}
                   onClick={() => navigate(`/program/${program.id}`)}
-                  className="group bg-card rounded-xl overflow-hidden shadow-card border border-border/40 hover:shadow-elevated hover:-translate-y-0.5 transition-all duration-300 cursor-pointer animate-slide-up flex flex-col"
+                  className="group overflow-hidden rounded-2xl border border-border/50 bg-card shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-elevated cursor-pointer animate-slide-up flex flex-col"
                   style={{ animationDelay: `${index * 60}ms` }}
                 >
                   {/* Gambar produk */}
-                  <div className="relative aspect-square bg-muted overflow-hidden">
+                  <div className="relative aspect-[5/4] bg-muted overflow-hidden">
                     {program.image_url ? (
                       <img
                         src={program.image_url}
@@ -306,13 +306,13 @@ const Index = () => {
                     </button>
                   </div>
                   {/* Info produk */}
-                  <div className="p-2.5 flex flex-col flex-1">
-                    <h3 className="font-semibold text-[11px] text-foreground leading-snug line-clamp-2 min-h-[2rem]">
+                  <div className="flex flex-1 flex-col p-3">
+                    <h3 className="font-semibold text-xs font-bold text-foreground leading-snug line-clamp-2 min-h-[2rem]">
                       {program.title}
                     </h3>
                     <div className="mt-1.5">
                       <p className="text-[9px] text-muted-foreground">Terkumpul</p>
-                      <p className="text-[13px] font-extrabold text-primary leading-tight">
+                      <p className="text-sm font-extrabold text-primary leading-tight">
                         {formatCurrency(program.collected_amount)}
                       </p>
                     </div>
