@@ -51,20 +51,20 @@ export function HeroSection({ totalPemasukan, totalPengeluaran, totalTransaction
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-xl border border-white/15 bg-white/[0.11] p-3 backdrop-blur-md sm:p-4">
-              <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-300/15 text-emerald-200">
-                <ArrowUpRight className="h-5 w-5" />
+          <div className="grid grid-cols-2 gap-2">
+            <div className="rounded-xl border border-white/15 bg-white/[0.11] p-2.5 backdrop-blur-md">
+              <div className="mb-1.5 flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-300/15 text-emerald-200">
+                <ArrowUpRight className="h-4 w-4" />
               </div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-white/60">Total pemasukan</p>
-              <p className="mt-1 break-words text-sm font-extrabold sm:text-base">{formatCurrency(totalPemasukan)}</p>
+              <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-white/60">Total pemasukan</p>
+              <p className="mt-0.5 break-words text-sm font-extrabold leading-tight">{formatCurrency(totalPemasukan)}</p>
             </div>
-            <div className="rounded-2xl border border-white/15 bg-white/[0.11] p-4 backdrop-blur-md sm:p-5">
-              <div className="mb-4 flex h-9 w-9 items-center justify-center rounded-xl bg-rose-300/15 text-rose-200">
-                <ArrowDownRight className="h-5 w-5" />
+            <div className="rounded-xl border border-white/15 bg-white/[0.11] p-2.5 backdrop-blur-md">
+              <div className="mb-1.5 flex h-7 w-7 items-center justify-center rounded-lg bg-rose-300/15 text-rose-200">
+                <ArrowDownRight className="h-4 w-4" />
               </div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-white/60">Total pengeluaran</p>
-              <p className="mt-1.5 break-words text-base font-extrabold sm:text-lg">{formatCurrency(totalPengeluaran)}</p>
+              <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-white/60">Total pengeluaran</p>
+              <p className="mt-0.5 break-words text-sm font-extrabold leading-tight">{formatCurrency(totalPengeluaran)}</p>
             </div>
             <div className="col-span-2 flex items-center justify-between gap-3 rounded-xl border border-white/15 bg-emerald-950/25 px-3 py-2.5 backdrop-blur-md sm:px-4">
               <div className="flex items-center gap-3">
