@@ -49,6 +49,11 @@ export async function enablePushNotifications(): Promise<PushSetupResult> {
 
 export async function syncCurrentPushToken(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
+
+  // Do not silently re-register a device after the user has opted out.
+  // Explicit activation goes through enablePushNotifications().
+  if (localStorage.getItem("lazisnu-push-enabled") !== "true") return;
+
   const { data: sessionData } = await supabase.auth.getSession();
   if (!sessionData.session) return;
   const { token } = await FirebaseMessaging.getToken();
