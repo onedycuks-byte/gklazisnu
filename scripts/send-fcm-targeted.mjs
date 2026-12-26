@@ -11,6 +11,7 @@ const allowedRoles = new Set([
 ]);
 const roles = parseList(process.env.TARGET_ROLES);
 const requestedUserIds = parseList(process.env.TARGET_USER_IDS);
+const dedupeKey = process.env.FCM_DEDUPE_KEY || `github:${process.env.GITHUB_RUN_ID || Date.now()}`;
 const title = process.env.FCM_TITLE?.trim();
 const body = process.env.FCM_BODY?.trim();
 const route = process.env.FCM_ROUTE || "/";
@@ -21,6 +22,9 @@ if (roles.length === 0 && requestedUserIds.length === 0) {
   throw new Error("Isi TARGET_ROLES atau TARGET_USER_IDS. Pengiriman massal tanpa sasaran tidak diizinkan.");
 }
 if (roles.some((role) => !allowedRoles.has(role))) throw new Error("TARGET_ROLES berisi peran yang tidak dikenal.");
+const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+if (requestedUserIds.some((id) => !uuidPattern.test(id))) throw new Error("TARGET_USER_IDS harus berisi UUID akun yang valid.");
+if (dedupeKey.length > 200) throw new Error("FCM_DEDUPE_KEY terlalu panjang.");
 
 const supabaseUrl = process.env.SUPABASE_URL;
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -44,6 +48,33 @@ const supabase = createClient(supabaseUrl, serviceRoleKey, {
 const app = getApps()[0] ?? initializeApp({ credential: cert(serviceAccount) });
 const messaging = getMessaging(app);
 
+const { data: campaign, error: campaignError } = await supabase
+  .from("push_notification_campaigns")
+  .insert({
+    dedupe_key: dedupeKey,
+    title,
+    body,
+    route,
+    target_roles: roles,
+    target_user_ids: requestedUserIds,
+    status: "processing",
+  })
+  .select("id")
+  .single();
+
+if (campaignError?.code === "23505") {
+  console.log(`Duplicate campaign ignored (dedupe key: ${dedupeKey}).`);
+  process.exit(0);
+}
+if (campaignError || !campaign) throw campaignError || new Error("Campaign log could not be created");
+
+async function finishCampaign(values) {
+  const { error } = await supabase.from("push_notification_campaigns")
+    .update({ ...values, status: "completed", finished_at: new Date().toISOString() })
+    .eq("id", campaign.id);
+  if (error) throw error;
+}
+
 const targetIds = new Set(requestedUserIds);
 if (roles.length) {
   const { data, error } = await supabase.from("user_roles").select("user_id").in("role", roles);
@@ -52,6 +83,7 @@ if (roles.length) {
 }
 if (targetIds.size === 0) {
   console.log("Tidak ada akun yang cocok dengan sasaran. Tidak ada notifikasi dikirim.");
+  await finishCampaign({ targeted_users: 0, active_devices: 0, accepted_by_fcm: 0, failed_by_fcm: 0 });
   process.exit(0);
 }
 
@@ -65,6 +97,7 @@ const enabledUsers = new Set((preferences || []).filter((item) => item.push_enab
 const enabledIds = ids.filter((id) => enabledUsers.has(id));
 if (enabledIds.length === 0) {
   console.log("Semua sasaran belum mengaktifkan notifikasi. Tidak ada notifikasi dikirim.");
+  await finishCampaign({ targeted_users: 0, active_devices: 0, accepted_by_fcm: 0, failed_by_fcm: 0 });
   process.exit(0);
 }
 
@@ -76,6 +109,7 @@ const { data: devices, error: devicesError } = await supabase
 if (devicesError) throw devicesError;
 if (!devices?.length) {
   console.log("Tidak ditemukan perangkat aktif untuk sasaran yang dipilih.");
+  await finishCampaign({ targeted_users: enabledIds.length, active_devices: 0, accepted_by_fcm: 0, failed_by_fcm: 0 });
   process.exit(0);
 }
 
@@ -110,7 +144,15 @@ if (invalidDeviceIds.length) {
   if (error) throw error;
 }
 
+await finishCampaign({
+  targeted_users: enabledIds.length,
+  active_devices: devices.length,
+  accepted_by_fcm: sent,
+  failed_by_fcm: failed,
+});
 console.log(JSON.stringify({
+  campaignId: campaign.id,
+  dedupeKey,
   targetedUsers: enabledIds.length,
   activeDevices: devices.length,
   acceptedByFcm: sent,
