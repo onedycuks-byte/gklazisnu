@@ -30,12 +30,13 @@ export function NotificationSetupCard() {
   // Android still requires the user to approve the system permission dialog.
   useEffect(() => {
     if (!PUSH_NOTIFICATIONS_CONFIGURED || !Capacitor.isNativePlatform() || !user) return;
+    const promptedKey = `${PUSH_PROMPTED_KEY}:${user.id}`;
     if (
       localStorage.getItem(PUSH_ENABLED_KEY) === "true" ||
-      localStorage.getItem(PUSH_PROMPTED_KEY) === "true"
+      localStorage.getItem(promptedKey) === "true"
     ) return;
 
-    localStorage.setItem(PUSH_PROMPTED_KEY, "true");
+    localStorage.setItem(promptedKey, "true");
     let active = true;
     setIsBusy(true);
 
@@ -65,7 +66,7 @@ export function NotificationSetupCard() {
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [user?.id]);
 
   useEffect(() => {
     if (!PUSH_NOTIFICATIONS_CONFIGURED || !Capacitor.isNativePlatform() || !user) return;
@@ -108,7 +109,7 @@ export function NotificationSetupCard() {
       void actionListener?.remove();
       void tokenListener?.remove();
     };
-  }, [user]);
+  }, [user?.id]);
 
   if (!Capacitor.isNativePlatform()) return null;
 
@@ -118,7 +119,7 @@ export function NotificationSetupCard() {
       const result = await enablePushNotifications();
       if (result.status === "enabled") {
         localStorage.setItem(PUSH_ENABLED_KEY, "true");
-        localStorage.setItem(PUSH_PROMPTED_KEY, "true");
+        localStorage.setItem(`${PUSH_PROMPTED_KEY}:${user?.id || "unknown"}`, "true");
         setIsEnabled(true);
         toast.success("Notifikasi LAZISNU berhasil diaktifkan.");
       } else if (result.status === "needs-auth") {
