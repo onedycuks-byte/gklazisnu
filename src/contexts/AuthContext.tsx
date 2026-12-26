@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { disablePushNotifications } from "@/lib/pushNotifications";
 
 export type AppRole = "admin" | "ketua" | "bendahara" | "sekretaris" | "dokumentasi" | "koordinator" | "penyaluran" | "user";
 
@@ -88,6 +89,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
+    // Detach this device from the current account before ending its authenticated session.
+    try {
+      await disablePushNotifications();
+    } catch (error) {
+      console.error("Could not deactivate this device's push registration:", error);
+    }
+    localStorage.removeItem("lazisnu-push-enabled");
     await supabase.auth.signOut();
     setRoles([]);
   };
