@@ -76,7 +76,8 @@
     "use-webmcp-tool": "^0.3.0",
     "vaul": "^0.9.9",
     "vite-plugin-pwa": "^1.2.0",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "@capacitor/local-notifications": "^9.0.1"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.0.0",
