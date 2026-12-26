@@ -47,8 +47,8 @@ export function NotificationSetupCard() {
           setIsEnabled(true);
           toast.success("Notifikasi LAZISNU aktif. Anda akan menerima pemberitahuan meski aplikasi ditutup.");
         } else if (result.status === "needs-auth") {
-        toast.error("Silakan login terlebih dahulu agar notifikasi dapat dikaitkan dengan akun Anda.");
-      } else if (result.status === "denied") {
+          toast.error("Silakan login terlebih dahulu agar notifikasi dapat dikaitkan dengan akun Anda.");
+        } else if (result.status === "denied") {
           toast.error("Izin notifikasi belum disetujui. Anda dapat mengaktifkannya melalui pengaturan Android.");
         } else if (result.status === "unavailable") {
           toast.error("Layanan Google Play belum tersedia di perangkat ini.");
@@ -108,7 +108,7 @@ export function NotificationSetupCard() {
       void actionListener?.remove();
       void tokenListener?.remove();
     };
-  }, []);
+  }, [user]);
 
   if (!Capacitor.isNativePlatform()) return null;
 
@@ -121,6 +121,8 @@ export function NotificationSetupCard() {
         localStorage.setItem(PUSH_PROMPTED_KEY, "true");
         setIsEnabled(true);
         toast.success("Notifikasi LAZISNU berhasil diaktifkan.");
+      } else if (result.status === "needs-auth") {
+        toast.error("Silakan login terlebih dahulu agar notifikasi dapat dikaitkan dengan akun Anda.");
       } else if (result.status === "denied") {
         toast.error("Izin notifikasi belum diberikan. Aktifkan melalui pengaturan aplikasi Android.");
       } else if (result.status === "unavailable") {
