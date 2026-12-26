@@ -78,6 +78,20 @@ export function NotificationSetupCard() {
     let foregroundListener: { remove: () => Promise<void> } | undefined;
     let localActionListener: { remove: () => Promise<void> } | undefined;
 
+    // Re-check the current FCM token on app launch/resume. Firebase Installation ID
+    // mode can suppress tokenReceived events, so this also covers token rotation.
+    const handleVisibilityChange = () => {
+      if (active && document.visibilityState === "visible") {
+        void syncCurrentPushToken().catch((error) => {
+          console.error("FCM token resume sync failed:", error);
+        });
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    void syncCurrentPushToken().catch((error) => {
+      console.error("Initial FCM token sync failed:", error);
+    });
+
     // Use the same Android "default" channel as FCM background notifications.
     // This keeps foreground and background notifications under one user-controlled sound setting.
     FirebaseMessaging.addListener("notificationReceived", ({ notification }) => {
@@ -156,6 +170,7 @@ export function NotificationSetupCard() {
       void tokenListener?.remove();
       void foregroundListener?.remove();
       void localActionListener?.remove();
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, [user?.id]);
 
