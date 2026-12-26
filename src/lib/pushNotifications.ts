@@ -47,6 +47,14 @@ export async function enablePushNotifications(): Promise<PushSetupResult> {
   return { status: "enabled" };
 }
 
+export async function syncCurrentPushToken(): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  const { data: sessionData } = await supabase.auth.getSession();
+  if (!sessionData.session) return;
+  const { token } = await FirebaseMessaging.getToken();
+  if (token) await syncDeviceToken("register", token);
+}
+
 export async function disablePushNotifications(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
   const { data: sessionData } = await supabase.auth.getSession();
