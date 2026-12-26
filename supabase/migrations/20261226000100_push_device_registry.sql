@@ -47,3 +47,25 @@ create policy "Users can update own notification preferences"
   for update to authenticated
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
+
+-- One campaign key is accepted once, so a workflow retry cannot resend the same campaign.
+create table if not exists public.push_notification_campaigns (
+  id uuid primary key default gen_random_uuid(),
+  dedupe_key text not null unique,
+  title text not null,
+  body text not null,
+  route text not null default '/',
+  target_roles text[] not null default '{}',
+  target_user_ids uuid[] not null default '{}',
+  status text not null default 'processing'
+    check (status in ('processing', 'completed', 'failed')),
+  targeted_users integer not null default 0,
+  active_devices integer not null default 0,
+  accepted_by_fcm integer not null default 0,
+  failed_by_fcm integer not null default 0,
+  created_at timestamptz not null default now(),
+  finished_at timestamptz
+);
+
+alter table public.push_notification_campaigns enable row level security;
+-- Campaign records are private to the service role, like device-token records.
