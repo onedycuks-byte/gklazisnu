@@ -78,17 +78,8 @@ export function NotificationSetupCard() {
     let foregroundListener: { remove: () => Promise<void> } | undefined;
     let localActionListener: { remove: () => Promise<void> } | undefined;
 
-    // Android does not automatically display notification payloads while the app is foregrounded.
-    // Mirror those messages as local notifications so users still get a system banner and sound.
-    void LocalNotifications.createChannel({
-      id: "lazisnu_foreground",
-      name: "Notifikasi LAZISNU",
-      description: "Pemberitahuan saat aplikasi sedang dibuka",
-      importance: 4,
-    }).catch((error) => {
-      console.error("Could not create foreground notification channel:", error);
-    });
-
+    // Use the same Android "default" channel as FCM background notifications.
+    // This keeps foreground and background notifications under one user-controlled sound setting.
     FirebaseMessaging.addListener("notificationReceived", ({ notification }) => {
       if (!active || !notification?.body) return;
       const rawData = notification.data;
@@ -101,7 +92,7 @@ export function NotificationSetupCard() {
           id: Math.max(1, Date.now() % 2147483647),
           title: notification.title || "Notifikasi LAZISNU",
           body: notification.body,
-          channelId: "lazisnu_foreground",
+          channelId: "default",
           schedule: { at: new Date(Date.now() + 250) },
           extra: { route: safeRoute },
           autoCancel: true,
