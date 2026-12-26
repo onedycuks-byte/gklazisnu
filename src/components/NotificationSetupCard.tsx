@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 import { Capacitor } from "@capacitor/core";
 import { FirebaseMessaging } from "@capacitor-firebase/messaging";
 import { Bell, BellRing, BellOff, Loader2 } from "lucide-react";
@@ -7,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import {
   disablePushNotifications,
   enablePushNotifications,
+  syncCurrentPushToken,
 } from "@/lib/pushNotifications";
 
 const PUSH_NOTIFICATIONS_CONFIGURED =
@@ -17,16 +19,17 @@ const PUSH_PROMPTED_KEY = "lazisnu-push-permission-prompted";
 export function NotificationSetupCard() {
   const [isEnabled, setIsEnabled] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
+  const { user } = useAuth();
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
     setIsEnabled(localStorage.getItem(PUSH_ENABLED_KEY) === "true");
-  }, []);
+  }, [user]);
 
   // On the first app launch, request Android notification permission automatically.
   // Android still requires the user to approve the system permission dialog.
   useEffect(() => {
-    if (!PUSH_NOTIFICATIONS_CONFIGURED || !Capacitor.isNativePlatform()) return;
+    if (!PUSH_NOTIFICATIONS_CONFIGURED || !Capacitor.isNativePlatform() || !user) return;
     if (
       localStorage.getItem(PUSH_ENABLED_KEY) === "true" ||
       localStorage.getItem(PUSH_PROMPTED_KEY) === "true"
@@ -43,7 +46,9 @@ export function NotificationSetupCard() {
           localStorage.setItem(PUSH_ENABLED_KEY, "true");
           setIsEnabled(true);
           toast.success("Notifikasi LAZISNU aktif. Anda akan menerima pemberitahuan meski aplikasi ditutup.");
-        } else if (result.status === "denied") {
+        } else if (result.status === "needs-auth") {
+        toast.error("Silakan login terlebih dahulu agar notifikasi dapat dikaitkan dengan akun Anda.");
+      } else if (result.status === "denied") {
           toast.error("Izin notifikasi belum disetujui. Anda dapat mengaktifkannya melalui pengaturan Android.");
         } else if (result.status === "unavailable") {
           toast.error("Layanan Google Play belum tersedia di perangkat ini.");
@@ -60,13 +65,24 @@ export function NotificationSetupCard() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [user]);
 
   useEffect(() => {
-    if (!PUSH_NOTIFICATIONS_CONFIGURED || !Capacitor.isNativePlatform()) return;
+    if (!PUSH_NOTIFICATIONS_CONFIGURED || !Capacitor.isNativePlatform() || !user) return;
 
     let active = true;
-    let listener: { remove: () => Promise<void> } | undefined;
+    let actionListener: { remove: () => Promise<void> } | undefined;
+    let tokenListener: { remove: () => Promise<void> } | undefined;
+
+    FirebaseMessaging.addListener("tokenReceived", () => {
+      if (active) {
+        void syncCurrentPushToken().catch((error) => {
+          console.error("FCM token refresh sync failed:", error);
+        });
+      }
+    }).then((handle) => {
+      tokenListener = handle;
+    }).catch(() => undefined);
 
     FirebaseMessaging.addListener("notificationActionPerformed", ({ notification }) => {
       if (!active) return;
@@ -81,7 +97,7 @@ export function NotificationSetupCard() {
       }
     })
       .then((handle) => {
-        listener = handle;
+        actionListener = handle;
       })
       .catch(() => {
         // Firebase is optional until the project credentials are configured.
@@ -89,7 +105,8 @@ export function NotificationSetupCard() {
 
     return () => {
       active = false;
-      void listener?.remove();
+      void actionListener?.remove();
+      void tokenListener?.remove();
     };
   }, []);
 
