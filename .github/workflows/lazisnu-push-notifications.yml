@@ -22,6 +22,11 @@ on:
         required: false
         default: ""
         type: string
+      dedupe_key:
+        description: "Kunci unik untuk mencegah pengiriman ulang (kosong = otomatis)"
+        required: false
+        default: ""
+        type: string
       route:
         description: "Rute aplikasi saat notifikasi dibuka"
         required: true
@@ -55,6 +60,7 @@ jobs:
           TARGET_ROLES: ${{ inputs.target_roles }}
           TARGET_USER_IDS: ${{ inputs.target_user_ids }}
           FCM_ROUTE: ${{ inputs.route }}
+          FCM_DEDUPE_KEY: ${{ inputs.dedupe_key }}
         run: |
           if [ -z "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
             echo "::error::GitHub Actions secret FIREBASE_SERVICE_ACCOUNT_JSON belum tersedia."
