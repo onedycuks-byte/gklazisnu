@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Capacitor } from "@capacitor/core";
 import { FirebaseMessaging } from "@capacitor-firebase/messaging";
+import { LocalNotifications } from "@capacitor/local-notifications";
 import { Bell, BellRing, BellOff, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -74,6 +75,60 @@ export function NotificationSetupCard() {
     let active = true;
     let actionListener: { remove: () => Promise<void> } | undefined;
     let tokenListener: { remove: () => Promise<void> } | undefined;
+    let foregroundListener: { remove: () => Promise<void> } | undefined;
+    let localActionListener: { remove: () => Promise<void> } | undefined;
+
+    // Android does not automatically display notification payloads while the app is foregrounded.
+    // Mirror those messages as local notifications so users still get a system banner and sound.
+    void LocalNotifications.createChannel({
+      id: "lazisnu_foreground",
+      name: "Notifikasi LAZISNU",
+      description: "Pemberitahuan saat aplikasi sedang dibuka",
+      importance: 4,
+    }).catch((error) => {
+      console.error("Could not create foreground notification channel:", error);
+    });
+
+    FirebaseMessaging.addListener("notificationReceived", ({ notification }) => {
+      if (!active || !notification?.body) return;
+      const rawData = notification.data;
+      const route = rawData && typeof rawData === "object" && "route" in rawData
+        ? String((rawData as { route: unknown }).route)
+        : "/";
+      const safeRoute = route.startsWith("/") && !route.startsWith("//") ? route : "/";
+      void LocalNotifications.schedule({
+        notifications: [{
+          id: Math.max(1, Date.now() % 2147483647),
+          title: notification.title || "Notifikasi LAZISNU",
+          body: notification.body,
+          channelId: "lazisnu_foreground",
+          schedule: { at: new Date(Date.now() + 250) },
+          extra: { route: safeRoute },
+          autoCancel: true,
+        }],
+      }).catch((error) => {
+        console.error("Could not show foreground push notification:", error);
+      });
+    }).then((handle) => {
+      foregroundListener = handle;
+    }).catch((error) => {
+      console.error("Could not listen for foreground push notifications:", error);
+    });
+
+    LocalNotifications.addListener("localNotificationActionPerformed", ({ notification }) => {
+      if (!active) return;
+      const extra = notification.extra;
+      const route = extra && typeof extra === "object" && "route" in extra
+        ? String((extra as { route: unknown }).route)
+        : "/";
+      if (route.startsWith("/") && !route.startsWith("//")) {
+        window.location.assign(route);
+      }
+    }).then((handle) => {
+      localActionListener = handle;
+    }).catch((error) => {
+      console.error("Could not listen for local notification actions:", error);
+    });
 
     FirebaseMessaging.addListener("tokenReceived", () => {
       if (active) {
@@ -108,6 +163,8 @@ export function NotificationSetupCard() {
       active = false;
       void actionListener?.remove();
       void tokenListener?.remove();
+      void foregroundListener?.remove();
+      void localActionListener?.remove();
     };
   }, [user?.id]);
 
