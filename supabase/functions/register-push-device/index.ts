@@ -70,12 +70,8 @@ Deno.serve(async (req) => {
         .eq("fcm_token", token);
       if (deviceError) throw deviceError;
 
-      const { error: preferenceError } = await admin.from("user_notification_preferences").upsert({
-        user_id: user.id,
-        push_enabled: false,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: "user_id" });
-      if (preferenceError) throw preferenceError;
+      // Disabling a device is device-scoped; keep the account preference intact
+      // so other registered devices for this account continue receiving pushes.
     }
 
     return Response.json({ success: true }, { headers: corsHeaders });
