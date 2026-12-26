@@ -1,24 +1,30 @@
-name: LAZISNU Push Notifications
+name: LAZISNU Targeted Push Notifications
 
 on:
-  schedule:
-    # 08.00 WIB (01.00 UTC), every day from the 25th through the 30th.
-    - cron: "0 1 25-30 * *"
   workflow_dispatch:
     inputs:
       title:
         description: "Judul notifikasi"
-        required: false
+        required: true
         default: "Informasi LAZISNU"
         type: string
       body:
-        description: "Isi notifikasi (kosong = pengingat koin bulanan)"
+        description: "Isi notifikasi"
+        required: true
+        type: string
+      target_roles:
+        description: "Peran sasaran, pisahkan koma (contoh: ketua,bendahara)"
+        required: false
+        default: ""
+        type: string
+      target_user_ids:
+        description: "ID akun sasaran, pisahkan koma (opsional)"
         required: false
         default: ""
         type: string
       route:
         description: "Rute aplikasi saat notifikasi dibuka"
-        required: false
+        required: true
         default: "/"
         type: string
 
@@ -26,7 +32,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: lazisnu-fcm-broadcast
+  group: lazisnu-targeted-push
   cancel-in-progress: false
 
 jobs:
@@ -37,29 +43,29 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Firebase Admin SDK
-        run: npm install --no-save --package-lock=false firebase-admin
-      - name: Send topic notification
+      - name: Install notification sender dependencies
+        run: npm install --no-save --package-lock=false firebase-admin @supabase/supabase-js
+      - name: Send to selected accounts or roles only
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
-          FCM_TOPIC: lazisnu-all
-          INPUT_TITLE: ${{ inputs.title }}
-          INPUT_BODY: ${{ inputs.body }}
-          INPUT_ROUTE: ${{ inputs.route }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FCM_TITLE: ${{ inputs.title }}
+          FCM_BODY: ${{ inputs.body }}
+          TARGET_ROLES: ${{ inputs.target_roles }}
+          TARGET_USER_IDS: ${{ inputs.target_user_ids }}
+          FCM_ROUTE: ${{ inputs.route }}
         run: |
           if [ -z "$FIREBASE_SERVICE_ACCOUNT_JSON" ]; then
-            echo "::error::Tambahkan GitHub Actions secret FIREBASE_SERVICE_ACCOUNT_JSON."
+            echo "::error::GitHub Actions secret FIREBASE_SERVICE_ACCOUNT_JSON belum tersedia."
             exit 1
           fi
-
-          if [ "${{ github.event_name }}" = "schedule" ]; then
-            export FCM_TITLE="Pengingat Pengambilan Koin"
-            export FCM_BODY="Pengingat untuk pengambilan dan pencatatan koin LAZISNU bulan ini. Silakan koordinasikan dengan pengurus wilayah."
-            export FCM_ROUTE="/"
-          else
-            export FCM_TITLE="${INPUT_TITLE:-Informasi LAZISNU}"
-            export FCM_BODY="${INPUT_BODY:-Pengingat pengambilan dan pencatatan koin LAZISNU bulan ini.}"
-            export FCM_ROUTE="${INPUT_ROUTE:-/}"
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::error::Tambahkan repository variable SUPABASE_URL dan secret SUPABASE_SERVICE_ROLE_KEY."
+            exit 1
           fi
-
-          node scripts/send-fcm-topic.mjs
+          if [ -z "$TARGET_ROLES" ] && [ -z "$TARGET_USER_IDS" ]; then
+            echo "::error::Tentukan TARGET_ROLES atau TARGET_USER_IDS. Broadcast tanpa sasaran tidak diizinkan."
+            exit 1
+          fi
+          node scripts/send-fcm-targeted.mjs
